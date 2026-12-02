@@ -24,6 +24,10 @@ if (/[^\x00-\x7F]/.test(ENTRY)) {
   console.error("entry is not pure ASCII");
   process.exit(1);
 }
+if (/[\n\r]/.test(ENTRY)) {
+  console.error("entry must be a single line: it contains a newline");
+  process.exit(1);
+}
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(outFile, ENTRY, "utf8");
@@ -33,6 +37,10 @@ writeFileSync(outFile, ENTRY, "utf8");
 const back = readFileSync(outFile, "utf8");
 if (back !== ENTRY) {
   console.error("verification failed: file content does not match the entry");
+  process.exit(1);
+}
+if (back.split("\n").length !== 1) {
+  console.error("verification failed: file content is not a single line");
   process.exit(1);
 }
 
